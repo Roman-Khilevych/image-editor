@@ -1,21 +1,10 @@
 import { createI18n } from 'vue-i18n'
+import en from '@/locales/en.json'
 
-const messages = {
-  en: {
-    message: {
-      hello: 'hello world',
-    },
-  },
-  ja: {
-    message: {
-      hello: 'こんにちは、世界',
-    },
-  },
-}
-
+// legacy: false enables Composition API mode (useI18n / t())
 export default createI18n({
   legacy: false,
   locale: 'en',
   fallbackLocale: 'en',
-  messages,
+  messages: { en },
 })

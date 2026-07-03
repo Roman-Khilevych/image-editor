@@ -1,19 +1,15 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+</script>
+
 <template>
   <v-app>
-    <v-main>
-      <HelloWorld />
-    </v-main>
+    <v-app-bar :title="t('app.title')" />
 
-    <v-btn
-      class="ma-2"
-      icon="mdi-theme-light-dark"
-      location="top right"
-      position="absolute"
-      @click="$vuetify.theme.cycle()"
-    />
+    <v-main>
+      <v-container> Content </v-container>
+    </v-main>
   </v-app>
 </template>
-
-<script lang="ts" setup>
-import HelloWorld from '@/components/HelloWorld.vue'
-</script>
