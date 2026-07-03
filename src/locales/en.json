@@ -1,3 +1,11 @@
 {
-  "app": { "title": "LiveArt — Image Editor" }
+  "app": { "title": "LiveArt — Image Editor" },
+  "upload": {
+    "label": "Upload image",
+    "hint": "PNG, JPEG or WebP",
+    "cta": "Choose an image to start editing"
+  },
+  "preview": {
+    "alt": "Preview of the edited image"
+  }
 }
