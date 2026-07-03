@@ -1,5 +1,8 @@
+import type { Adjustments } from '@/types/editor'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { DEFAULT_ADJUSTMENTS } from '@/types/editor'
+import { buildFilterString } from '@/utils/filterString'
 
 export const useEditorStore = defineStore('editor', () => {
   // --- State ---
@@ -8,9 +11,12 @@ export const useEditorStore = defineStore('editor', () => {
   const sourceWidth = ref(0)
   const sourceHeight = ref(0)
 
+  const adjustments = ref<Adjustments>({ ...DEFAULT_ADJUSTMENTS })
+
   // --- Getters ---
   const hasImage = computed(() => originalUrl.value !== null)
   const previewUrl = computed(() => originalUrl.value)
+  const previewFilter = computed(() => buildFilterString(adjustments.value))
 
   // --- Actions ---
   async function loadImage(file: File): Promise<void> {
@@ -27,6 +33,11 @@ export const useEditorStore = defineStore('editor', () => {
     sourceHeight.value = image.naturalHeight
   }
 
+  // Immutable update keeps reactivity predictable and state easy to reason about
+  function setAdjustment(key: keyof Adjustments, value: number): void {
+    adjustments.value = { ...adjustments.value, [key]: value }
+  }
+
   function disposeUrls(): void {
     if (originalUrl.value) URL.revokeObjectURL(originalUrl.value)
     originalUrl.value = null
@@ -37,9 +48,12 @@ export const useEditorStore = defineStore('editor', () => {
     sourceName,
     sourceWidth,
     sourceHeight,
+    adjustments,
     hasImage,
     previewUrl,
+    previewFilter,
     loadImage,
+    setAdjustment,
     disposeUrls,
   }
 })

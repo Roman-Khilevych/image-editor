@@ -5,7 +5,11 @@
     "hint": "PNG, JPEG or WebP",
     "cta": "Choose an image to start editing"
   },
-  "preview": {
-    "alt": "Preview of the edited image"
+  "preview": { "alt": "Preview of the edited image" },
+  "adjustments": {
+    "title": "Adjustments",
+    "brightness": "Brightness",
+    "contrast": "Contrast",
+    "saturation": "Saturation"
   }
 }

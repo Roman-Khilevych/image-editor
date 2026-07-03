@@ -8,7 +8,15 @@ const editor = useEditorStore()
 
 <template>
   <v-sheet class="d-flex justify-center align-center pa-2" min-height="400" rounded>
-    <img v-if="editor.previewUrl" :alt="t('preview.alt')" :src="editor.previewUrl" />
+    <!-- CSS filter = zero-cost, GPU-accelerated live preview; -->
+    <img
+      v-if="editor.previewUrl"
+      :alt="t('preview.alt')"
+      :src="editor.previewUrl"
+      :style="{
+        filter: editor.previewFilter,
+      }"
+    />
   </v-sheet>
 </template>
 
