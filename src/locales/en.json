@@ -30,6 +30,7 @@
     "viewOriginal": "Hold to view original"
   },
   "export": {
-    "image": "Download image"
+    "image": "Download image",
+    "json": "Download operations JSON"
   }
 }

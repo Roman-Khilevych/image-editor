@@ -17,17 +17,35 @@ async function exportImage(): Promise<void> {
     isExporting.value = false
   }
 }
+
+function exportJson(): void {
+  const json = JSON.stringify(editor.editDocument, null, 2)
+  const blob = new Blob([json], { type: 'application/json' })
+  downloadBlob(blob, `${sanitizeFileName(editor.sourceName)}-operations.json`)
+}
 </script>
 
 <template>
-  <v-btn
-    block
-    color="primary"
-    :disabled="!editor.hasImage"
-    :loading="isExporting"
-    prepend-icon="mdi-download"
-    @click="exportImage"
-  >
-    {{ t('export.image') }}
-  </v-btn>
+  <div class="d-flex flex-column ga-2">
+    <v-btn
+      block
+      color="primary"
+      :disabled="!editor.hasImage"
+      :loading="isExporting"
+      prepend-icon="mdi-download"
+      @click="exportImage"
+    >
+      {{ t('export.image') }}
+    </v-btn>
+
+    <v-btn
+      block
+      :disabled="!editor.hasImage"
+      prepend-icon="mdi-code-json"
+      variant="outlined"
+      @click="exportJson"
+    >
+      {{ t('export.json') }}
+    </v-btn>
+  </div>
 </template>

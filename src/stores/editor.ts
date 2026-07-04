@@ -1,5 +1,5 @@
 import type { Adjustments, CropRect } from '@/types/editor'
-import type { FilterPreset, Operation } from '@/types/operations'
+import type { EditDocument, FilterPreset, Operation } from '@/types/operations'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { DEFAULT_ADJUSTMENTS } from '@/types/editor'
@@ -57,6 +57,15 @@ export const useEditorStore = defineStore('editor', () => {
     if (showOriginal.value) return originalUrl.value
     return croppedPreviewUrl.value ?? originalUrl.value
   })
+  const editDocument = computed<EditDocument>(() => ({
+    version: 1,
+    source: {
+      name: sourceName.value,
+      width: sourceWidth.value,
+      height: sourceHeight.value,
+    },
+    operations: operations.value,
+  }))
 
   // --- Actions ---
   async function loadImage(file: File): Promise<void> {
@@ -145,6 +154,7 @@ export const useEditorStore = defineStore('editor', () => {
     hasImage,
     isDirty,
     operations,
+    editDocument,
     previewUrl,
     previewFilter,
     loadImage,

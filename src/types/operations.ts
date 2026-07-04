@@ -24,3 +24,14 @@ export interface FilterOperation {
 
 /** Discriminated union of all edit operations. */
 export type Operation = CropOperation | AdjustOperation | FilterOperation
+
+/** Serializable edit recipe for the JSON export. */
+export interface EditDocument {
+  version: 1
+  source: {
+    name: string
+    width: number
+    height: number
+  }
+  operations: Operation[]
+}
