@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SliderConfig } from '@/types/editor'
+import type { SliderConfig } from '@/types/ui'
 import { useI18n } from 'vue-i18n'
 import { useEditorStore } from '@/stores/editor'
 

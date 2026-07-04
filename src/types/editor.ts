@@ -11,9 +11,3 @@ export const DEFAULT_ADJUSTMENTS: Adjustments = {
   contrast: 100,
   saturation: 100,
 }
-
-/** Configuration for a single adjustment slider. */
-export interface SliderConfig {
-  key: keyof Adjustments
-  labelKey: string
-}
