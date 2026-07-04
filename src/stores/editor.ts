@@ -12,15 +12,23 @@ export const useEditorStore = defineStore('editor', () => {
   const sourceHeight = ref(0)
 
   const adjustments = ref<Adjustments>({ ...DEFAULT_ADJUSTMENTS })
+  const showOriginal = ref(false)
 
   // --- Getters ---
   const hasImage = computed(() => originalUrl.value !== null)
+  const isDirty = computed(() => {
+    const { brightness, contrast, saturation } = adjustments.value
+    return brightness !== 100 || contrast !== 100 || saturation !== 100
+  })
+  const previewFilter = computed(() =>
+    showOriginal.value ? 'none' : buildFilterString(adjustments.value),
+  )
   const previewUrl = computed(() => originalUrl.value)
-  const previewFilter = computed(() => buildFilterString(adjustments.value))
 
   // --- Actions ---
   async function loadImage(file: File): Promise<void> {
     disposeUrls()
+    resetEdits()
 
     originalUrl.value = URL.createObjectURL(file)
     sourceName.value = file.name
@@ -38,6 +46,14 @@ export const useEditorStore = defineStore('editor', () => {
     adjustments.value = { ...adjustments.value, [key]: value }
   }
 
+  function resetEdits(): void {
+    adjustments.value = { ...DEFAULT_ADJUSTMENTS }
+  }
+
+  function setShowOriginal(value: boolean): void {
+    showOriginal.value = value
+  }
+
   function disposeUrls(): void {
     if (originalUrl.value) URL.revokeObjectURL(originalUrl.value)
     originalUrl.value = null
@@ -49,11 +65,15 @@ export const useEditorStore = defineStore('editor', () => {
     sourceWidth,
     sourceHeight,
     adjustments,
+    showOriginal,
     hasImage,
+    isDirty,
     previewUrl,
     previewFilter,
     loadImage,
     setAdjustment,
+    resetEdits,
+    setShowOriginal,
     disposeUrls,
   }
 })

@@ -24,6 +24,31 @@ const editor = useEditorStore()
           <v-col cols="12" md="4">
             <v-card class="pa-4 d-flex flex-column ga-4" min-height="400">
               <AdjustmentSliders />
+
+              <v-divider />
+
+              <v-btn
+                block
+                :disabled="!editor.isDirty"
+                variant="outlined"
+                @keydown.space.prevent="editor.setShowOriginal(true)"
+                @keyup.space="editor.setShowOriginal(false)"
+                @mousedown="editor.setShowOriginal(true)"
+                @mouseleave="editor.setShowOriginal(false)"
+                @mouseup="editor.setShowOriginal(false)"
+              >
+                {{ t('actions.viewOriginal') }}
+              </v-btn>
+
+              <v-btn
+                block
+                color="error"
+                :disabled="!editor.isDirty"
+                variant="tonal"
+                @click="editor.resetEdits"
+              >
+                {{ t('actions.reset') }}
+              </v-btn>
             </v-card>
           </v-col>
         </v-row>

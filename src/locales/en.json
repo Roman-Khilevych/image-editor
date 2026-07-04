@@ -11,5 +11,9 @@
     "brightness": "Brightness",
     "contrast": "Contrast",
     "saturation": "Saturation"
+  },
+  "actions": {
+    "reset": "Reset",
+    "viewOriginal": "Hold to view original"
   }
 }
