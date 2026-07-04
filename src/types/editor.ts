@@ -1,3 +1,5 @@
+import type { CropOperation } from './operations.ts'
+
 /** Adjustment values kept as plain state for easy v-model binding to sliders. */
 export interface Adjustments {
   brightness: number
@@ -11,3 +13,6 @@ export const DEFAULT_ADJUSTMENTS: Adjustments = {
   contrast: 100,
   saturation: 100,
 }
+
+/** Crop state stored separately from the operation type discriminator. */
+export type CropRect = Omit<CropOperation, 'type'>

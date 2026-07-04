@@ -1,8 +1,11 @@
-import type { Adjustments } from '@/types/editor'
+import type { Adjustments, CropRect } from '@/types/editor'
+import type { Operation } from '@/types/operations'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { DEFAULT_ADJUSTMENTS } from '@/types/editor'
 import { buildFilterString } from '@/utils/filterString'
+import { loadImageElement } from '@/utils/imageLoading'
+import { canvasToBlob, renderToCanvas } from '@/utils/renderPipeline'
 
 export const useEditorStore = defineStore('editor', () => {
   // --- State ---
@@ -11,19 +14,29 @@ export const useEditorStore = defineStore('editor', () => {
   const sourceWidth = ref(0)
   const sourceHeight = ref(0)
 
+  const crop = ref<CropRect | null>(null)
   const adjustments = ref<Adjustments>({ ...DEFAULT_ADJUSTMENTS })
   const showOriginal = ref(false)
+  const croppedPreviewUrl = ref<string | null>(null)
 
   // --- Getters ---
   const hasImage = computed(() => originalUrl.value !== null)
   const isDirty = computed(() => {
     const { brightness, contrast, saturation } = adjustments.value
-    return brightness !== 100 || contrast !== 100 || saturation !== 100
+    return crop.value !== null || brightness !== 100 || contrast !== 100 || saturation !== 100
+  })
+  const operations = computed<Operation[]>(() => {
+    const ops: Operation[] = []
+    if (crop.value) ops.push({ type: 'crop', ...crop.value })
+    return ops
   })
   const previewFilter = computed(() =>
     showOriginal.value ? 'none' : buildFilterString(adjustments.value),
   )
-  const previewUrl = computed(() => originalUrl.value)
+  const previewUrl = computed(() => {
+    if (showOriginal.value) return originalUrl.value
+    return croppedPreviewUrl.value ?? originalUrl.value
+  })
 
   // --- Actions ---
   async function loadImage(file: File): Promise<void> {
@@ -33,30 +46,61 @@ export const useEditorStore = defineStore('editor', () => {
     originalUrl.value = URL.createObjectURL(file)
     sourceName.value = file.name
 
-    // Read natural dimensions for later use in crop validation and JSON metadata
-    const image = new Image()
-    image.src = originalUrl.value
-    await image.decode()
+    const image = await loadImageElement(originalUrl.value)
     sourceWidth.value = image.naturalWidth
     sourceHeight.value = image.naturalHeight
   }
 
-  // Immutable update keeps reactivity predictable and state easy to reason about
-  function setAdjustment(key: keyof Adjustments, value: number): void {
-    adjustments.value = { ...adjustments.value, [key]: value }
+  async function setCrop(rect: CropRect): Promise<void> {
+    crop.value = rect
+    await regenerateCroppedPreview()
   }
 
-  function resetEdits(): void {
-    adjustments.value = { ...DEFAULT_ADJUSTMENTS }
+  async function clearCrop(): Promise<void> {
+    crop.value = null
+    revokeCroppedPreview()
+  }
+
+  function setAdjustment(key: keyof Adjustments, value: number): void {
+    adjustments.value = { ...adjustments.value, [key]: value }
   }
 
   function setShowOriginal(value: boolean): void {
     showOriginal.value = value
   }
 
+  function resetEdits(): void {
+    crop.value = null
+    adjustments.value = { ...DEFAULT_ADJUSTMENTS }
+    revokeCroppedPreview()
+  }
+
+  // --- Internal helpers ---
+
+  /**
+   * Re-renders the crop region to an offscreen canvas and stores it as a blob URL.
+   * Filters are NOT applied here — they stay as CSS on top (cheaper and avoids double-applying).
+   * Called only when crop rect changes — NOT on every slider tick.
+   */
+  async function regenerateCroppedPreview(): Promise<void> {
+    if (!originalUrl.value || !crop.value) return
+    revokeCroppedPreview()
+
+    // Render crop only (no filter ops yet) — filters stay live as CSS
+    const canvas = await renderToCanvas(originalUrl.value, [{ type: 'crop', ...crop.value }])
+    const blob = await canvasToBlob(canvas)
+    croppedPreviewUrl.value = URL.createObjectURL(blob)
+  }
+
+  function revokeCroppedPreview(): void {
+    if (croppedPreviewUrl.value) URL.revokeObjectURL(croppedPreviewUrl.value)
+    croppedPreviewUrl.value = null
+  }
+
   function disposeUrls(): void {
     if (originalUrl.value) URL.revokeObjectURL(originalUrl.value)
     originalUrl.value = null
+    revokeCroppedPreview()
   }
 
   return {
@@ -64,16 +108,20 @@ export const useEditorStore = defineStore('editor', () => {
     sourceName,
     sourceWidth,
     sourceHeight,
+    crop,
     adjustments,
     showOriginal,
     hasImage,
     isDirty,
+    operations,
     previewUrl,
     previewFilter,
     loadImage,
+    setCrop,
+    clearCrop,
     setAdjustment,
-    resetEdits,
     setShowOriginal,
+    resetEdits,
     disposeUrls,
   }
 })

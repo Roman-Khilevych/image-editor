@@ -12,6 +12,13 @@
     "contrast": "Contrast",
     "saturation": "Saturation"
   },
+  "crop": {
+    "open": "Crop",
+    "apply": "Apply crop",
+    "clear": "Clear crop",
+    "cancel": "Cancel",
+    "title": "Crop image"
+  },
   "actions": {
     "reset": "Reset",
     "viewOriginal": "Hold to view original"
