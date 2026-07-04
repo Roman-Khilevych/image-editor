@@ -15,5 +15,12 @@ export interface AdjustOperation {
   saturation: number
 }
 
+export const FILTER_PRESETS = ['grayscale', 'sepia'] as const
+export type FilterPreset = (typeof FILTER_PRESETS)[number]
+export interface FilterOperation {
+  type: 'filter'
+  name: FilterPreset
+}
+
 /** Discriminated union of all edit operations. */
-export type Operation = CropOperation | AdjustOperation
+export type Operation = CropOperation | AdjustOperation | FilterOperation

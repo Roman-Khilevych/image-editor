@@ -12,6 +12,12 @@
     "contrast": "Contrast",
     "saturation": "Saturation"
   },
+  "filters": {
+    "title": "Filter",
+    "none": "None",
+    "grayscale": "Greyscale",
+    "sepia": "Sepia"
+  },
   "crop": {
     "open": "Crop",
     "apply": "Apply crop",

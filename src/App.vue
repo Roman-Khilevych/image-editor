@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n'
 import AdjustmentSliders from '@/components/AdjustmentSliders.vue'
 import CropDialog from '@/components/CropDialog.vue'
 import ExportPanel from '@/components/ExportPanel.vue'
+import FilterSelect from '@/components/FilterSelect.vue'
 import ImagePreview from '@/components/ImagePreview.vue'
 import ImageUploader from '@/components/ImageUploader.vue'
 import { useEditorStore } from '@/stores/editor'
@@ -26,7 +27,7 @@ const editor = useEditorStore()
           <v-col cols="12" md="4">
             <v-card class="pa-4 d-flex flex-column ga-4" min-height="400">
               <AdjustmentSliders />
-
+              <FilterSelect />
               <CropDialog />
 
               <v-divider />

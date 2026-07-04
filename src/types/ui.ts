@@ -5,3 +5,9 @@ export interface SliderConfig {
   key: keyof Adjustments
   labelKey: string
 }
+
+/** Configuration for a single select item. */
+export interface SelectItem<T> {
+  title: string
+  value: T
+}

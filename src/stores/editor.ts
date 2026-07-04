@@ -1,5 +1,5 @@
 import type { Adjustments, CropRect } from '@/types/editor'
-import type { Operation } from '@/types/operations'
+import type { FilterPreset, Operation } from '@/types/operations'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { DEFAULT_ADJUSTMENTS } from '@/types/editor'
@@ -16,6 +16,7 @@ export const useEditorStore = defineStore('editor', () => {
 
   const crop = ref<CropRect | null>(null)
   const adjustments = ref<Adjustments>({ ...DEFAULT_ADJUSTMENTS })
+  const filter = ref<FilterPreset | null>(null)
   const showOriginal = ref(false)
   const croppedPreviewUrl = ref<string | null>(null)
 
@@ -23,7 +24,13 @@ export const useEditorStore = defineStore('editor', () => {
   const hasImage = computed(() => originalUrl.value !== null)
   const isDirty = computed(() => {
     const { brightness, contrast, saturation } = adjustments.value
-    return crop.value !== null || brightness !== 100 || contrast !== 100 || saturation !== 100
+    return (
+      crop.value !== null ||
+      filter.value !== null ||
+      brightness !== 100 ||
+      contrast !== 100 ||
+      saturation !== 100
+    )
   })
   const operations = computed<Operation[]>(() => {
     const ops: Operation[] = []
@@ -37,10 +44,14 @@ export const useEditorStore = defineStore('editor', () => {
       ops.push({ type: 'adjust', brightness, contrast, saturation })
     }
 
+    if (filter.value) {
+      ops.push({ type: 'filter', name: filter.value })
+    }
+
     return ops
   })
   const previewFilter = computed(() =>
-    showOriginal.value ? 'none' : buildFilterString(adjustments.value),
+    showOriginal.value ? 'none' : buildFilterString(adjustments.value, filter.value),
   )
   const previewUrl = computed(() => {
     if (showOriginal.value) return originalUrl.value
@@ -74,6 +85,10 @@ export const useEditorStore = defineStore('editor', () => {
     adjustments.value = { ...adjustments.value, [key]: value }
   }
 
+  function setFilter(value: FilterPreset | null): void {
+    filter.value = value
+  }
+
   function setShowOriginal(value: boolean): void {
     showOriginal.value = value
   }
@@ -81,6 +96,7 @@ export const useEditorStore = defineStore('editor', () => {
   function resetEdits(): void {
     crop.value = null
     adjustments.value = { ...DEFAULT_ADJUSTMENTS }
+    filter.value = null
     revokeCroppedPreview()
   }
 
@@ -101,7 +117,6 @@ export const useEditorStore = defineStore('editor', () => {
     if (!originalUrl.value || !crop.value) return
     revokeCroppedPreview()
 
-    // Render crop only (no filter ops yet) — filters stay live as CSS
     const canvas = await renderToCanvas(originalUrl.value, [{ type: 'crop', ...crop.value }])
     const blob = await canvasToBlob(canvas)
     croppedPreviewUrl.value = URL.createObjectURL(blob)
@@ -125,6 +140,7 @@ export const useEditorStore = defineStore('editor', () => {
     sourceHeight,
     crop,
     adjustments,
+    filter,
     showOriginal,
     hasImage,
     isDirty,
@@ -135,6 +151,7 @@ export const useEditorStore = defineStore('editor', () => {
     setCrop,
     clearCrop,
     setAdjustment,
+    setFilter,
     setShowOriginal,
     resetEdits,
     exportImageBlob,
