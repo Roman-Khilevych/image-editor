@@ -1,4 +1,5 @@
-import type { Adjustments } from '@/types/editor'
+import type { Operation } from '@/types/operations.ts'
+import { type Adjustments, DEFAULT_ADJUSTMENTS } from '@/types/editor'
 
 /**
  * Builds a filter string valid for BOTH CSS `filter` and canvas `ctx.filter`.
@@ -13,4 +14,22 @@ export function buildFilterString(adjustments: Adjustments): string {
   if (adjustments.saturation !== 100) parts.push(`saturate(${adjustments.saturation}%)`)
 
   return parts.length > 0 ? parts.join(' ') : 'none'
+}
+
+/**
+ * Adapter for the render pipeline: extracts adjust values from a bare
+ * Operation[] and delegates to buildFilterString.
+ */
+export function operationsToFilterString(operations: Operation[]): string {
+  const adjustOp = operations.find((op) => op.type === 'adjust')
+  const adjustments =
+    adjustOp?.type === 'adjust'
+      ? {
+          brightness: adjustOp.brightness,
+          contrast: adjustOp.contrast,
+          saturation: adjustOp.saturation,
+        }
+      : DEFAULT_ADJUSTMENTS
+
+  return buildFilterString(adjustments)
 }

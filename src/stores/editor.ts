@@ -27,7 +27,16 @@ export const useEditorStore = defineStore('editor', () => {
   })
   const operations = computed<Operation[]>(() => {
     const ops: Operation[] = []
-    if (crop.value) ops.push({ type: 'crop', ...crop.value })
+
+    if (crop.value) {
+      ops.push({ type: 'crop', ...crop.value })
+    }
+
+    const { brightness, contrast, saturation } = adjustments.value
+    if (brightness !== 100 || contrast !== 100 || saturation !== 100) {
+      ops.push({ type: 'adjust', brightness, contrast, saturation })
+    }
+
     return ops
   })
   const previewFilter = computed(() =>
@@ -73,6 +82,12 @@ export const useEditorStore = defineStore('editor', () => {
     crop.value = null
     adjustments.value = { ...DEFAULT_ADJUSTMENTS }
     revokeCroppedPreview()
+  }
+
+  async function exportImageBlob(): Promise<Blob> {
+    if (!originalUrl.value) throw new Error('No image loaded')
+    const canvas = await renderToCanvas(originalUrl.value, operations.value)
+    return canvasToBlob(canvas)
   }
 
   // --- Internal helpers ---
@@ -122,6 +137,7 @@ export const useEditorStore = defineStore('editor', () => {
     setAdjustment,
     setShowOriginal,
     resetEdits,
+    exportImageBlob,
     disposeUrls,
   }
 })

@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import AdjustmentSliders from '@/components/AdjustmentSliders.vue'
 import CropDialog from '@/components/CropDialog.vue'
+import ExportPanel from '@/components/ExportPanel.vue'
 import ImagePreview from '@/components/ImagePreview.vue'
 import ImageUploader from '@/components/ImageUploader.vue'
 import { useEditorStore } from '@/stores/editor'
@@ -52,6 +53,10 @@ const editor = useEditorStore()
               >
                 {{ t('actions.reset') }}
               </v-btn>
+
+              <v-divider />
+
+              <ExportPanel />
             </v-card>
           </v-col>
         </v-row>

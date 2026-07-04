@@ -7,5 +7,13 @@ export interface CropOperation {
   height: number
 }
 
+/** Percentage-based adjustments; 100 = neutral (no visible effect). */
+export interface AdjustOperation {
+  type: 'adjust'
+  brightness: number
+  contrast: number
+  saturation: number
+}
+
 /** Discriminated union of all edit operations. */
-export type Operation = CropOperation
+export type Operation = CropOperation | AdjustOperation

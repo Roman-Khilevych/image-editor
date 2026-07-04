@@ -1,5 +1,6 @@
-import type { Operation } from '@/types/operations.ts'
-import { loadImageElement } from './imageLoading.ts'
+import type { Operation } from '@/types/operations'
+import { operationsToFilterString } from './filterString'
+import { loadImageElement } from './imageLoading'
 
 /**
  * Renders original + operations onto a fresh offscreen canvas.
@@ -24,7 +25,10 @@ export async function renderToCanvas(
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Canvas 2D context is not available')
 
+  ctx.filter = operationsToFilterString(operations)
   ctx.drawImage(image, sx, sy, sw, sh, 0, 0, sw, sh)
+  // Reset after draw to avoid affecting future operations on the same context
+  ctx.filter = 'none'
 
   return canvas
 }

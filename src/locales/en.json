@@ -22,5 +22,8 @@
   "actions": {
     "reset": "Reset",
     "viewOriginal": "Hold to view original"
+  },
+  "export": {
+    "image": "Download image"
   }
 }
