@@ -16,3 +16,9 @@ export const DEFAULT_ADJUSTMENTS: Adjustments = {
 
 /** Crop state stored separately from the operation type discriminator. */
 export type CropRect = Omit<CropOperation, 'type'>
+
+/**
+ * i18n keys of user-facing errors. The store keeps the KEY (data),
+ * components translate it (presentation) — the store stays i18n-agnostic.
+ */
+export type EditorErrorKey = 'errors.load' | 'errors.export'

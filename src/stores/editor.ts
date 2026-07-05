@@ -1,4 +1,4 @@
-import type { Adjustments, CropRect } from '@/types/editor'
+import type { Adjustments, CropRect, EditorErrorKey } from '@/types/editor'
 import type { EditDocument, FilterPreset, Operation } from '@/types/operations'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
@@ -22,6 +22,9 @@ export const useEditorStore = defineStore('editor', () => {
   const adjustments = ref<Adjustments>({ ...DEFAULT_ADJUSTMENTS })
   const filter = ref<FilterPreset | null>(null)
   const showOriginal = ref(false)
+
+  /** Current user-facing error as an i18n key; null = no error. */
+  const errorKey = ref<EditorErrorKey | null>(null)
 
   // --- Getters ---
   const hasImage = computed(() => original.url.value !== null)
@@ -61,12 +64,23 @@ export const useEditorStore = defineStore('editor', () => {
   // --- Actions ---
   async function loadImage(file: File): Promise<void> {
     resetEdits()
+    errorKey.value = null
     sourceName.value = file.name
 
-    const url = original.set(file)
-    const image = await loadImageElement(url)
-    sourceWidth.value = image.naturalWidth
-    sourceHeight.value = image.naturalHeight
+    try {
+      const url = original.set(file)
+      const image = await loadImageElement(url)
+      sourceWidth.value = image.naturalWidth
+      sourceHeight.value = image.naturalHeight
+    } catch {
+      // decode() failed (corrupt/unsupported file) — roll back to a clean state
+      // so the UI doesn't show a "preview" of a broken image
+      original.revoke()
+      sourceName.value = ''
+      sourceWidth.value = 0
+      sourceHeight.value = 0
+      errorKey.value = 'errors.load'
+    }
   }
 
   async function setCrop(rect: CropRect): Promise<void> {
@@ -101,8 +115,19 @@ export const useEditorStore = defineStore('editor', () => {
 
   async function exportImageBlob(): Promise<Blob> {
     if (!original.url.value) throw new Error('No image loaded')
-    const canvas = await renderToCanvas(original.url.value, operations.value)
-    return canvasToBlob(canvas)
+
+    try {
+      const canvas = await renderToCanvas(original.url.value, operations.value)
+      return await canvasToBlob(canvas)
+    } catch (error) {
+      // Surface the error to the UI, then rethrow so callers can stop their flow
+      errorKey.value = 'errors.export'
+      throw error
+    }
+  }
+
+  function clearError(): void {
+    errorKey.value = null
   }
 
   return {
@@ -114,6 +139,7 @@ export const useEditorStore = defineStore('editor', () => {
     adjustments,
     filter,
     showOriginal,
+    errorKey,
     hasImage,
     isDirty,
     operations,
@@ -128,5 +154,6 @@ export const useEditorStore = defineStore('editor', () => {
     setShowOriginal,
     resetEdits,
     exportImageBlob,
+    clearError,
   }
 })

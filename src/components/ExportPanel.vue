@@ -13,6 +13,9 @@ async function exportImage(): Promise<void> {
   try {
     const blob = await editor.exportImageBlob()
     downloadBlob(blob, `${sanitizeFileName(editor.sourceName)}-edited.png`)
+  } catch {
+    // Error is already surfaced via the store's errorKey (snackbar in App.vue);
+    // catching here just prevents an unhandled promise rejection
   } finally {
     isExporting.value = false
   }

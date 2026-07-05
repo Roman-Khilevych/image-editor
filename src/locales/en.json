@@ -32,5 +32,9 @@
   "export": {
     "image": "Download image",
     "json": "Download operations JSON"
+  },
+  "errors": {
+    "load": "Could not load this file. Please choose a valid image.",
+    "export": "Something went wrong while exporting the image. Please try again."
   }
 }
