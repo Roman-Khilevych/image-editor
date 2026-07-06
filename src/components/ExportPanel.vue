@@ -29,13 +29,18 @@ function exportJson(): void {
 </script>
 
 <template>
-  <div class="d-flex flex-column ga-2">
+  <div class="d-flex flex-column ga-4">
+    <div class="text-primary text-subtitle-2 font-weight-bold text-uppercase mb-2">
+      {{ t('export.label') }}
+    </div>
+
     <v-btn
       block
       color="primary"
       :disabled="!editor.hasImage"
       :loading="isExporting"
       prepend-icon="mdi-download"
+      size="large"
       @click="exportImage"
     >
       {{ t('export.image') }}
@@ -45,6 +50,7 @@ function exportJson(): void {
       block
       :disabled="!editor.hasImage"
       prepend-icon="mdi-code-json"
+      size="large"
       variant="outlined"
       @click="exportJson"
     >

@@ -11,12 +11,18 @@ const editor = useEditorStore()
 const isOpen = ref(false)
 const imageRef = ref<HTMLImageElement | null>(null)
 let cropper: Cropper | null = null
+const cropperWidth = ref(0)
+const cropperHeight = ref(0)
 
 function initCropper(): void {
   if (!imageRef.value) return
 
   cropper = new Cropper(imageRef.value, {
     viewMode: 1,
+    crop(event) {
+      cropperWidth.value = Math.round(event.detail.width)
+      cropperHeight.value = Math.round(event.detail.height)
+    },
     ready: () => cropper?.setData({ ...editor.crop, rotate: 0, scaleX: 1, scaleY: 1 }),
   })
 }
@@ -44,18 +50,27 @@ onBeforeUnmount(destroyCropper)
 </script>
 
 <template>
-  <v-btn block :disabled="!editor.hasImage" prepend-icon="mdi-crop" @click="isOpen = true">
+  <v-btn
+    block
+    color="primary"
+    :disabled="!editor.hasImage"
+    prepend-icon="mdi-crop"
+    size="large"
+    variant="outlined"
+    @click="isOpen = true"
+  >
     {{ t('crop.open') }}
   </v-btn>
 
   <v-dialog
     v-model="isOpen"
     max-width="900"
+    min-height="520"
     @after-enter="initCropper"
     @after-leave="destroyCropper"
   >
     <v-card :title="t('crop.title')">
-      <v-card-text>
+      <v-card-text class="d-flex align-center justify-center">
         <!--
           Cropper sizes its container from the image's PARENT element.
           This wrapper shrinks to the displayed image size (fit-content),
@@ -71,15 +86,41 @@ onBeforeUnmount(destroyCropper)
         </div>
       </v-card-text>
 
-      <v-card-actions>
-        <v-btn v-if="editor.crop" color="warning" @click="clearCrop">
+      <v-chip
+        class="bg-surface text-primary font-weight-bold mb-6 w-content mx-auto"
+        size="large"
+        :text="`${cropperWidth} x ${cropperHeight} px`"
+        variant="outlined"
+      />
+
+      <div class="px-4 pb-4">
+        <v-divider />
+      </div>
+
+      <v-card-actions
+        class="pa-4 pt-0 flex-wrap flex-sm-nowrap justify-space-between justify-sm-end gc-0 gc-sm-2"
+      >
+        <v-btn
+          v-if="editor.crop"
+          class="w-100 w-sm-auto"
+          color="warning"
+          prepend-icon="mdi-crop-free"
+          @click="clearCrop"
+        >
           {{ t('crop.clear') }}
         </v-btn>
 
-        <v-spacer />
+        <v-spacer class="d-none d-sm-block" />
 
-        <v-btn @click="isOpen = false">{{ t('crop.cancel') }}</v-btn>
-        <v-btn color="primary" @click="applyCrop">{{ t('crop.apply') }}</v-btn>
+        <v-btn class="w-50 w-sm-auto" @click="isOpen = false">{{ t('crop.cancel') }}</v-btn>
+
+        <v-btn
+          class="font-weight-bold w-50 w-sm-auto"
+          color="primary"
+          variant="flat"
+          @click="applyCrop"
+          >{{ t('crop.apply') }}</v-btn
+        >
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -96,5 +137,21 @@ img {
   display: block;
   max-width: 100%;
   max-height: 65vh;
+}
+
+:deep(.v-overlay__scrim) {
+  opacity: 0.95;
+}
+
+:deep(.cropper-point) {
+  background-color: rgb(var(--v-theme-primary));
+}
+
+:deep(.cropper-line) {
+  background-color: rgb(var(--v-theme-primary));
+}
+
+:deep(.cropper-view-box) {
+  outline: 1px solid rgb(var(--v-theme-primary));
 }
 </style>

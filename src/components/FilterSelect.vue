@@ -17,12 +17,30 @@ const items = computed<SelectItem<FilterPreset | null>[]>(() => [
 
 <template>
   <v-select
+    data-name="filter-select"
     :disabled="!editor.hasImage"
     item-title="title"
     item-value="value"
     :items="items"
     :label="t('filters.title')"
     :model-value="editor.filter"
+    variant="underlined"
     @update:model-value="editor.setFilter($event)"
   />
 </template>
+
+<style lang="scss" scoped>
+[data-name='filter-select'] {
+  margin-top: 0.75rem;
+
+  :deep(.v-field-label) {
+    font-size: 0.875rem;
+    line-height: 1rem;
+    font-weight: bold;
+    color: rgb(var(--v-theme-primary));
+    text-transform: uppercase;
+    opacity: 1;
+    transform: translateY(-1.5rem);
+  }
+}
+</style>

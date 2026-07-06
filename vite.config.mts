@@ -18,13 +18,10 @@ export default defineConfig({
       },
     }),
     Fonts({
-      fontsource: {
+      google: {
         families: [
-          {
-            name: 'Roboto',
-            weights: [100, 300, 400, 500, 700, 900],
-            styles: ['normal', 'italic'],
-          },
+          { name: 'Inter Tight', styles: 'wght@400;500;600;700' },
+          { name: 'JetBrains Mono', styles: 'wght@400;500' },
         ],
       },
     }),
@@ -34,15 +31,7 @@ export default defineConfig({
     alias: {
       '@': fileURLToPath(new URL('src', import.meta.url)),
     },
-    extensions: [
-      '.js',
-      '.json',
-      '.jsx',
-      '.mjs',
-      '.ts',
-      '.tsx',
-      '.vue',
-    ],
+    extensions: ['.js', '.json', '.jsx', '.mjs', '.ts', '.tsx', '.vue'],
   },
   server: {
     port: 3000,

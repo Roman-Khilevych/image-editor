@@ -4,7 +4,25 @@
  * Configures SASS variables and Vuetify overwrites
  */
 
-// https://vuetifyjs.com/features/sass-variables/`
-// @use 'vuetify/settings' with (
-//   $color-pack: false
-// );
+@use 'vuetify/settings' with (
+  $body-font-family: ('Inter Tight', sans-serif),
+  $heading-font-family: ('Inter Tight', sans-serif),
+  // deep type-scale overrides (optional)
+  $typography: (
+    'overline':   (letter-spacing: .15em,
+                   font-weight: 700,
+                   text-transform: uppercase),
+    'subtitle-2': (size: .875rem, weight: 500),
+    'button':     (letter-spacing: .04em),
+  ),
+);
+
+// mono helper for numeric values
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+// the single emphasis shadow (CTA only)
+.cta-shadow {
+  box-shadow: 0 6px 18px rgba(165, 168, 110, .22) !important;
+}

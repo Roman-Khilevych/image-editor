@@ -1,11 +1,16 @@
 {
-  "app": { "title": "LiveArt — Image Editor" },
+  "app": { "title": "LiveArt", "subTitle": "Image Editor", "toggleTheme": "Toggle theme" },
   "upload": {
-    "label": "Upload image",
-    "hint": "PNG, JPEG or WebP",
-    "cta": "Choose an image to start editing"
+    "label": "Drop an image here",
+    "subLabel": "or click to browse your files",
+    "cta": "Choose Image",
+    "formats": {
+      "png": "PNG",
+      "jpeg": "JPEG",
+      "webp": "WebP"
+    }
   },
-  "preview": { "alt": "Preview of the edited image" },
+  "preview": { "alt": "Preview of the edited image", "original": "Original" },
   "adjustments": {
     "title": "Adjustments",
     "brightness": "Brightness",
@@ -26,12 +31,14 @@
     "title": "Crop image"
   },
   "actions": {
+    "label": "Actions",
     "reset": "Reset",
     "viewOriginal": "Hold to view original"
   },
   "export": {
-    "image": "Download image",
-    "json": "Download operations JSON"
+    "label": "Export",
+    "image": "Download PNG",
+    "json": "Operations JSON"
   },
   "errors": {
     "load": "Could not load this file. Please choose a valid image.",

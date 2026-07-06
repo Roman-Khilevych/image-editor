@@ -14,19 +14,46 @@ const sliders: SliderConfig[] = [
 
 <template>
   <div>
-    <div class="text-subtitle-1 mb-2">{{ t('adjustments.title') }}</div>
+    <div class="text-primary text-subtitle-2 font-weight-bold text-uppercase mb-2">
+      {{ t('adjustments.title') }}
+    </div>
 
-    <v-slider
-      v-for="slider in sliders"
-      :key="slider.key"
-      :disabled="!editor.hasImage"
-      :label="t(slider.labelKey)"
-      :max="200"
-      :min="0"
-      :model-value="editor.adjustments[slider.key]"
-      :step="1"
-      thumb-label
-      @update:model-value="editor.setAdjustment(slider.key, $event)"
-    />
+    <div class="d-flex flex-column ga-2">
+      <v-slider
+        v-for="slider in sliders"
+        :key="slider.key"
+        :color="
+          slider.key === 'brightness' ? 'warning' : slider.key === 'contrast' ? 'info' : 'faint'
+        "
+        data-name="adjustment-slider"
+        :disabled="!editor.hasImage"
+        :label="t(slider.labelKey)"
+        :max="200"
+        :min="0"
+        :model-value="editor.adjustments[slider.key]"
+        :step="1"
+        thumb-label
+        @update:model-value="editor.setAdjustment(slider.key, $event)"
+      />
+    </div>
   </div>
 </template>
+
+<style lang="scss" scoped>
+[data-name='adjustment-slider'] {
+  margin: 0 !important;
+
+  :deep(.v-input__prepend) {
+    min-width: 84px;
+
+    .v-slider__label {
+      color: rgb(var(--v-theme-on-surface));
+      opacity: 1;
+    }
+  }
+
+  :deep(.v-slider-thumb__label) {
+    background: rgb(var(--v-theme-on-surface));
+  }
+}
+</style>

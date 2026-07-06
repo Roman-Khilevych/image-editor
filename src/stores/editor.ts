@@ -54,6 +54,8 @@ export const useEditorStore = defineStore('editor', () => {
     if (showOriginal.value) return original.url.value
     return croppedPreview.url.value ?? original.url.value
   })
+  const displayWidth = computed(() => crop.value?.width ?? sourceWidth.value)
+  const displayHeight = computed(() => crop.value?.height ?? sourceHeight.value)
   const editDocument = computed<EditDocument>(() =>
     buildEditDocument(
       { name: sourceName.value, width: sourceWidth.value, height: sourceHeight.value },
@@ -145,6 +147,8 @@ export const useEditorStore = defineStore('editor', () => {
     operations,
     editDocument,
     previewUrl,
+    displayWidth,
+    displayHeight,
     previewFilter,
     loadImage,
     setCrop,

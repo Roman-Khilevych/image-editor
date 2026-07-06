@@ -7,7 +7,35 @@ const editor = useEditorStore()
 </script>
 
 <template>
-  <v-sheet class="d-flex justify-center align-center pa-2" min-height="400" rounded>
+  <v-sheet
+    class="d-flex justify-center align-center rounded-lg border border-md border-primary border-opacity-100 position-relative"
+    min-height="520"
+    rounded
+  >
+    <div class="position-absolute top-0 start-0 w-100 d-flex justify-space-between pa-4">
+      <v-chip-group class="d-flex ga-2 pa-0" column>
+        <v-chip
+          class="bg-surface text-muted"
+          data-name="source-name-chip"
+          prepend-icon="mdi-image-outline"
+          :text="editor.sourceName"
+          variant="outlined"
+        />
+
+        <v-chip
+          class="bg-surface text-muted"
+          :text="`${editor.displayWidth} x ${editor.displayHeight} px`"
+          variant="outlined"
+        />
+      </v-chip-group>
+
+      <v-chip
+        v-if="editor.showOriginal"
+        class="my-1 flex-shrink-0 bg-primary font-weight-bold text-uppercase"
+        :text="t('preview.original')"
+        variant="elevated"
+      />
+    </div>
     <!-- CSS filter = zero-cost, GPU-accelerated live preview; -->
     <img
       v-if="editor.previewUrl"
@@ -26,5 +54,20 @@ const editor = useEditorStore()
   max-height: 70vh;
   display: block;
   object-fit: contain;
+}
+
+[data-name='source-name-chip'] {
+  :deep(.v-chip__content) {
+    display: block;
+    max-width: 200px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: rgb(var(--v-theme-on-surface));
+  }
+
+  :deep(.v-icon) {
+    color: rgb(var(--v-theme-primary));
+  }
 }
 </style>
