@@ -33,7 +33,7 @@ const items = computed<SelectItem<FilterPreset | null>[]>(() => [
 [data-name='filter-select'] {
   margin-top: 0.75rem;
 
-  :deep(.v-field-label) {
+  :deep(.v-label.v-field-label) {
     font-size: 0.875rem;
     line-height: 1rem;
     font-weight: bold;

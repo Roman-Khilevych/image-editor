@@ -12,8 +12,11 @@ const editor = useEditorStore()
     min-height="520"
     rounded
   >
-    <div class="position-absolute top-0 start-0 w-100 d-flex justify-space-between pa-4">
-      <v-chip-group class="d-flex ga-2 pa-0" column>
+    <div
+      class="position-absolute top-0 start-0 w-100 d-flex justify-space-between pa-4"
+      data-name="preview-info"
+    >
+      <div class="d-flex ga-2 pa-0">
         <v-chip
           class="bg-surface text-muted"
           data-name="source-name-chip"
@@ -27,7 +30,7 @@ const editor = useEditorStore()
           :text="`${editor.displayWidth} x ${editor.displayHeight} px`"
           variant="outlined"
         />
-      </v-chip-group>
+      </div>
 
       <v-chip
         v-if="editor.showOriginal"
@@ -54,6 +57,10 @@ const editor = useEditorStore()
   max-height: 70vh;
   display: block;
   object-fit: contain;
+}
+
+[data-name='preview-info'] {
+  z-index: 1;
 }
 
 [data-name='source-name-chip'] {
